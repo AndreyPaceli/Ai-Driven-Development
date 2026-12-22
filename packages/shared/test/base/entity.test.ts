@@ -424,4 +424,23 @@ describe('Entity', () => {
     expect(entity.cloneProps({ updatedAt: next }).props.updatedAt).toEqual(next);
     expect(entity.updatedAt).toEqual(new Date('2020-01-01T00:00:00Z'));
   });
+
+  it('should not pollute Object.prototype when an override carries a __proto__ key', () => {
+    class Noted extends Entity<Noted, { id?: string; note?: unknown }> {
+      constructor(props: { id?: string; note?: unknown }) {
+        super(props);
+      }
+    }
+    const entity = new Noted({ id: '11111111-1111-4111-8111-111111111111' });
+    const payloads = ['{"__proto__":{"polluted":true}}', '{"constructor":{"prototype":{"polluted":true}}}'];
+
+    try {
+      for (const payload of payloads) {
+        entity.cloneProps({ note: JSON.parse(payload) });
+        expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+      }
+    } finally {
+      delete (Object.prototype as unknown as Record<string, unknown>).polluted;
+    }
+  });
 });

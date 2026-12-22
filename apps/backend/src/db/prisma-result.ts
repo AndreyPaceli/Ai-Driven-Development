@@ -13,6 +13,21 @@ interface KnownErrors {
   notFound?: string;
 }
 
+/** Prisma messages can embed the submitted data, so only the error type, code and model are logged. */
+function describe(error: unknown): string {
+  if (!(error instanceof Error)) {
+    return 'Unknown error';
+  }
+
+  const { code, meta } = error as {
+    code?: unknown;
+    meta?: { modelName?: unknown };
+  };
+  return [error.name, code, meta?.modelName]
+    .filter((part) => typeof part === 'string')
+    .join(' ');
+}
+
 /**
  * Runs a Prisma operation and never lets the raw driver message (table names,
  * columns, host) reach the domain or the client: known failures become domain
@@ -34,9 +49,7 @@ export async function prismaResult<T>(
       }
     }
 
-    logger.error(
-      error instanceof Error ? (error.stack ?? error.message) : error,
-    );
+    logger.error(describe(error));
     return Result.fail(DATABASE_ERROR);
   }
 }

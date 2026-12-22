@@ -114,6 +114,11 @@ export abstract class Entity<Type, Props extends EntityProps> {
     }
 
     for (const key of Object.keys(source)) {
+      // Overrides may come from a request body: these keys would reach Object.prototype.
+      if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+        continue;
+      }
+
       const isNestedObject =
         source[key] && typeof source[key] === 'object' && !Array.isArray(source[key]) && !(source[key] instanceof Date);
 
