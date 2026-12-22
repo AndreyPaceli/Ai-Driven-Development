@@ -1,4 +1,4 @@
-import { EncryptedPassword } from '@poupig/shared';
+import { EncryptedPassword, Result } from '@poupig/shared';
 import { CreateUserUseCase } from '../../src/app';
 import { UserErrors } from '../../src/user';
 import { FakePasswordCryptoProvider } from '../mock/fake-password-crypto.provider';
@@ -19,12 +19,7 @@ function makeSut(): Sut {
   const cryptoProvider = new FakePasswordCryptoProvider();
   const transactionManager = new FakeTransactionManager(userRepository, passwordRepository);
 
-  const useCase = new CreateUserUseCase(
-    userRepository,
-    passwordRepository,
-    cryptoProvider,
-    transactionManager,
-  );
+  const useCase = new CreateUserUseCase(userRepository, passwordRepository, cryptoProvider, transactionManager);
 
   return { useCase, userRepository, passwordRepository, cryptoProvider };
 }
@@ -119,5 +114,15 @@ describe('CreateUserUseCase', () => {
     expect(result.isFailure).toBe(true);
     expect(userRepository.items.size).toBe(0);
     expect(passwordRepository.items.size).toBe(0);
+  });
+
+  it('stops when the email lookup fails', async () => {
+    const { useCase, userRepository } = makeSut();
+    jest.spyOn(userRepository, 'findByEmail').mockResolvedValue(Result.fail('DATABASE_ERROR'));
+
+    const result = await useCase.execute(validInput);
+
+    expect(result.errors).toEqual(['DATABASE_ERROR']);
+    expect(userRepository.items.size).toBe(0);
   });
 });

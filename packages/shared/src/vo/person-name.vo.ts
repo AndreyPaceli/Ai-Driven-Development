@@ -36,7 +36,7 @@ export class PersonName extends ValueObject<string, PersonNameConfig> {
 
   public static tryCreate(value: string, config?: PersonNameConfig): Result<PersonName> {
     try {
-      return Result.ok(new PersonName(PersonName.ensureValid(value), config));
+      return Result.ok(new PersonName(PersonName.ensureValid(value ?? ''), config));
     } catch (error: any) {
       return Result.fail(error.message);
     }

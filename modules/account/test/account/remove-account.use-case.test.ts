@@ -1,4 +1,4 @@
-import { Id } from '@poupig/shared';
+import { Id, Result } from '@poupig/shared';
 import { AccountErrors, AccountType, RemoveAccountUseCase, SaveAccountUseCase } from '../../src/account';
 import { InMemoryAccountRepository } from '../mock/in-memory-account.repository';
 
@@ -43,5 +43,14 @@ describe('RemoveAccountUseCase', () => {
     expect(result.isFailure).toBe(true);
     expect(result.errors).toContain(AccountErrors.FORBIDDEN);
     expect(accountRepository.items.has(id)).toBe(true);
+  });
+
+  it('does not report a repository failure as "not found"', async () => {
+    const { removeUseCase, accountRepository } = makeSut();
+    jest.spyOn(accountRepository, 'findById').mockResolvedValue(Result.fail('DATABASE_ERROR'));
+
+    const result = await removeUseCase.execute({ id: Id.createUUID(), userId });
+
+    expect(result.errors).toEqual(['DATABASE_ERROR']);
   });
 });

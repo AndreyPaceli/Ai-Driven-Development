@@ -20,7 +20,7 @@ export class RemoveCreditCardUseCase implements UseCase<RemoveCreditCardIn, void
   async execute(data: RemoveCreditCardIn): Promise<Result<void>> {
     const existing = await this.creditCardRepository.findById(data.id);
     if (existing.isFailure) {
-      return Result.fail(CreditCardErrors.NOT_FOUND);
+      return existing.withFail;
     }
     const creditCard = existing.instance;
 

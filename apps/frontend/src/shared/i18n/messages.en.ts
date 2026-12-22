@@ -5,6 +5,7 @@ export const errorMessagesEn: ErrorMessages = {
   ACCOUNT_DUPLICATE_NAME: 'An account with this name already exists.',
   ACCOUNT_FORBIDDEN: 'You do not have permission to access this account.',
   ACCOUNT_NOT_FOUND: 'Account not found.',
+  ACCOUNT_PAGE_SIZE_TOO_LARGE: 'The requested page size is larger than allowed (maximum 50).',
   ACCOUNT_TYPE_INVALID: 'Invalid account type.',
   AUTH_ADMIN_REQUIRED: 'You must be an administrator to perform this action.',
   AUTH_FIND_ALL_USERS_ERROR: 'Unable to load the users list right now.',

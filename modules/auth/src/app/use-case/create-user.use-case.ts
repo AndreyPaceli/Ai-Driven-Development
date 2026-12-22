@@ -37,6 +37,9 @@ export class CreateUserUseCase implements UseCase<CreateUserIn, CreateUserOut> {
     if (existing.isOk) {
       return Result.fail(UserErrors.EMAIL_ALREADY_EXISTS);
     }
+    if (!existing.errors.includes(UserErrors.NOT_FOUND)) {
+      return existing.withFail;
+    }
 
     const userResult = User.tryCreate({
       name: data.name,

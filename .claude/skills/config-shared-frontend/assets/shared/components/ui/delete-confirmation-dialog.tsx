@@ -42,28 +42,28 @@ export function DeleteConfirmationDialog({
   children,
 }: DeleteConfirmationDialogProps) {
   const [confirmationText, setConfirmationText] = useState('');
+  const [wasOpen, setWasOpen] = useState(open);
   const confirmationInputId = useId();
   const normalizedConfirmation = confirmationText.trim().toLowerCase();
   const normalizedWord = confirmWord.trim().toLowerCase();
   const isWordConfirmed = normalizedConfirmation === normalizedWord;
   const canConfirm = isWordConfirmed && !confirmDisabled && !isConfirming;
 
-  function handleOpenChange(nextOpen: boolean) {
-    if (!nextOpen) {
-      setConfirmationText('');
-    }
-
-    onOpenChange(nextOpen);
+  // The parent also closes the dialog (after a successful delete), without going through
+  // `onOpenChange`: resetting on the `open` transition covers every way of closing it.
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    setConfirmationText('');
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <StandardDialogContent
         title={title}
         description={description}
         footer={
           <>
-            <Button type="button" variant="secondary" onClick={() => handleOpenChange(false)}>
+            <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
               {cancelLabel}
             </Button>
             <Button

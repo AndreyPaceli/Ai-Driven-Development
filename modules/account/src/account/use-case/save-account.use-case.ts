@@ -38,7 +38,7 @@ export class SaveAccountUseCase implements UseCase<SaveAccountIn, SaveAccountOut
     const existing = await this.accountRepository.findById(data.id);
 
     if (existing.isFailure) {
-      return this.create(data);
+      return existing.errors.includes(AccountErrors.NOT_FOUND) ? this.create(data) : existing.withFail;
     }
 
     return this.update(existing.instance, data);
@@ -48,6 +48,9 @@ export class SaveAccountUseCase implements UseCase<SaveAccountIn, SaveAccountOut
     const duplicate = await this.accountRepository.findByUserIdAndName(data.userId, data.name);
     if (duplicate.isOk) {
       return Result.fail(AccountErrors.DUPLICATE_NAME);
+    }
+    if (!duplicate.errors.includes(AccountErrors.NOT_FOUND)) {
+      return duplicate.withFail;
     }
 
     const accountResult = Account.tryCreate({
@@ -87,6 +90,9 @@ export class SaveAccountUseCase implements UseCase<SaveAccountIn, SaveAccountOut
       if (duplicate.isOk && duplicate.instance.id !== existing.id) {
         return Result.fail(AccountErrors.DUPLICATE_NAME);
       }
+      if (duplicate.isFailure && !duplicate.errors.includes(AccountErrors.NOT_FOUND)) {
+        return duplicate.withFail;
+      }
     }
 
     const updatedResult = existing.cloneWith({
@@ -99,6 +105,7 @@ export class SaveAccountUseCase implements UseCase<SaveAccountIn, SaveAccountOut
       color: data.color,
       icon: data.icon,
       isActive: data.isActive ?? existing.isActive,
+      updatedAt: new Date(),
     });
     if (updatedResult.isFailure) {
       return updatedResult.withFail;

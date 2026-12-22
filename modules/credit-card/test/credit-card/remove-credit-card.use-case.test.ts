@@ -1,5 +1,10 @@
-import { Id } from '@poupig/shared';
-import { CreditCardBrand, CreditCardErrors, RemoveCreditCardUseCase, SaveCreditCardUseCase } from '../../src/credit-card';
+import { Id, Result } from '@poupig/shared';
+import {
+  CreditCardBrand,
+  CreditCardErrors,
+  RemoveCreditCardUseCase,
+  SaveCreditCardUseCase,
+} from '../../src/credit-card';
 import { InMemoryCreditCardRepository } from '../mock/in-memory-credit-card.repository';
 
 const userId = '11111111-1111-1111-1111-111111111111';
@@ -57,5 +62,14 @@ describe('RemoveCreditCardUseCase', () => {
     expect(result.isFailure).toBe(true);
     expect(result.errors).toContain(CreditCardErrors.FORBIDDEN);
     expect(creditCardRepository.items.has(id)).toBe(true);
+  });
+
+  it('does not report a repository failure as "not found"', async () => {
+    const { removeUseCase, creditCardRepository } = makeSut();
+    jest.spyOn(creditCardRepository, 'findById').mockResolvedValue(Result.fail('DATABASE_ERROR'));
+
+    const result = await removeUseCase.execute({ id: Id.createUUID(), userId });
+
+    expect(result.errors).toEqual(['DATABASE_ERROR']);
   });
 });

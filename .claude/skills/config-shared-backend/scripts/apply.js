@@ -304,6 +304,7 @@ buildSharedPackage()
 
 // 4. Copy all backend shared assets
 const backendSharedAssets = [
+  'apps/backend/src/shared/auth/jwt-secret.ts',
   'apps/backend/src/shared/auth/jwt.strategy.ts',
   'apps/backend/src/shared/auth/jwt.guard.ts',
   'apps/backend/src/shared/auth/auth-user.mapper.ts',
@@ -313,6 +314,7 @@ const backendSharedAssets = [
   'apps/backend/src/shared/decorators/index.ts',
   'apps/backend/src/shared/errors/api-exception.filter.ts',
   'apps/backend/src/shared/errors/api-error-response.type.ts',
+  'apps/backend/src/shared/errors/failure-to-exception.ts',
   'apps/backend/src/shared/errors/index.ts',
   'apps/backend/src/shared/types/jwt-payload.type.ts',
   'apps/backend/src/shared/types/authenticated-request.type.ts',

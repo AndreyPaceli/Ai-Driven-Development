@@ -408,4 +408,20 @@ describe('Entity', () => {
       });
     });
   });
+
+  it('should apply Date overrides when cloning props', () => {
+    class Dated extends Entity<Dated, { id?: string; updatedAt?: Date | null }> {
+      constructor(props: { id?: string; updatedAt?: Date | null }) {
+        super(props);
+      }
+    }
+    const entity = new Dated({
+      id: '11111111-1111-4111-8111-111111111111',
+      updatedAt: new Date('2020-01-01T00:00:00Z'),
+    });
+    const next = new Date('2021-01-01T00:00:00Z');
+
+    expect(entity.cloneProps({ updatedAt: next }).props.updatedAt).toEqual(next);
+    expect(entity.updatedAt).toEqual(new Date('2020-01-01T00:00:00Z'));
+  });
 });

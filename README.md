@@ -61,7 +61,7 @@ cp apps/backend/.env.example apps/backend/.env
 cp apps/frontend/.env.example apps/frontend/.env
 ```
 
-Troque o valor de `JWT_SECRET` em `apps/backend/.env`. Depois:
+Em `apps/backend/.env`, troque `JWT_SECRET` por um valor aleatório com 32 caracteres ou mais (o backend não inicia sem isso). Depois:
 
 ```sh
 cd apps/backend

@@ -31,7 +31,7 @@ export class Email extends ValueObject<string, ValueObjectConfig> {
 
   public static tryCreate(value: string, config?: ValueObjectConfig): Result<Email> {
     try {
-      const email = value.trim().toLowerCase();
+      const email = value?.trim().toLowerCase();
       if (!Email.isValid(email)) {
         throw new Error(Email.INVALID_EMAIL);
       }

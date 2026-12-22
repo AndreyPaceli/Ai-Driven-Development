@@ -20,7 +20,7 @@ export class RemoveAccountUseCase implements UseCase<RemoveAccountIn, void> {
   async execute(data: RemoveAccountIn): Promise<Result<void>> {
     const existing = await this.accountRepository.findById(data.id);
     if (existing.isFailure) {
-      return Result.fail(AccountErrors.NOT_FOUND);
+      return existing.withFail;
     }
     const account = existing.instance;
 

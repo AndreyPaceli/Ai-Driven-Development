@@ -3,6 +3,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
+import { getJwtSecret } from './auth/jwt-secret';
 import { JwtStrategy } from './auth/jwt.strategy';
 import { JwtGuard } from './auth/jwt.guard';
 
@@ -15,12 +16,16 @@ import { JwtGuard } from './auth/jwt.guard';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        secret: configService.get<string>('JWT_SECRET', 'secret'),
+        secret: getJwtSecret(configService),
         signOptions: { expiresIn: '7d' },
       }),
     }),
   ],
-  providers: [JwtStrategy, JwtGuard, { provide: APP_GUARD, useClass: JwtGuard }],
+  providers: [
+    JwtStrategy,
+    JwtGuard,
+    { provide: APP_GUARD, useClass: JwtGuard },
+  ],
   exports: [JwtModule, JwtGuard],
 })
 export class SharedModule {}

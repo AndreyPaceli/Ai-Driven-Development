@@ -2,7 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { Result, TransactionContext } from '@poupig/shared';
 import { User, UserErrors, UserRepository } from '@poupig/auth';
 import type { Prisma, User as UserRecord } from '@prisma/client';
-import { PrismaService, PrismaTransactionContext } from '../../db/prisma.service';
+import { prismaResult } from '../../db/prisma-result';
+import {
+  PrismaService,
+  PrismaTransactionContext,
+} from '../../db/prisma.service';
 
 type PrismaClientLike = Prisma.TransactionClient;
 
@@ -11,15 +15,21 @@ export class UserPrisma implements UserRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(user: User, tx?: TransactionContext): Promise<Result<void>> {
-    return Result.tryAsync(async () => {
-      await this.client(tx).user.create({ data: this.fromDomain(user) });
-    });
+    return prismaResult(
+      async () => {
+        await this.client(tx).user.create({ data: this.fromDomain(user) });
+      },
+      { unique: UserErrors.EMAIL_ALREADY_EXISTS },
+    );
   }
 
   async findByEmail(email: string): Promise<Result<User>> {
+    if (typeof email !== 'string') {
+      return Result.fail(UserErrors.NOT_FOUND);
+    }
     const normalized = email.trim().toLowerCase();
 
-    const lookup = await Result.tryAsync(() =>
+    const lookup = await prismaResult(() =>
       this.prisma.client.user.findUnique({ where: { email: normalized } }),
     );
     if (lookup.isFailure) {

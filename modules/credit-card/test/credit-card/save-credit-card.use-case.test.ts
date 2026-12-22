@@ -1,5 +1,5 @@
-import { Id } from '@poupig/shared';
-import { CreditCardBrand, CreditCardErrors, SaveCreditCardUseCase } from '../../src/credit-card';
+import { Id, Result } from '@poupig/shared';
+import { CreditCard, CreditCardBrand, CreditCardErrors, SaveCreditCardUseCase } from '../../src/credit-card';
 import { InMemoryCreditCardRepository } from '../mock/in-memory-credit-card.repository';
 
 const userId = '11111111-1111-1111-1111-111111111111';
@@ -132,7 +132,14 @@ describe('SaveCreditCardUseCase', () => {
     const idA = Id.createUUID();
     const idB = Id.createUUID();
 
-    await useCase.execute({ id: idA, userId, name: 'Cartao A', brand: CreditCardBrand.VISA, closingDay: 5, dueDay: 12 });
+    await useCase.execute({
+      id: idA,
+      userId,
+      name: 'Cartao A',
+      brand: CreditCardBrand.VISA,
+      closingDay: 5,
+      dueDay: 12,
+    });
     await useCase.execute({ id: idB, userId, name: 'Cartao B', brand: CreditCardBrand.ELO, closingDay: 5, dueDay: 12 });
 
     const result = await useCase.execute({
@@ -153,7 +160,14 @@ describe('SaveCreditCardUseCase', () => {
     const { useCase, creditCardRepository } = makeSut();
     const id = Id.createUUID();
 
-    await useCase.execute({ id, userId, name: 'Cartao Principal', brand: CreditCardBrand.VISA, closingDay: 5, dueDay: 12 });
+    await useCase.execute({
+      id,
+      userId,
+      name: 'Cartao Principal',
+      brand: CreditCardBrand.VISA,
+      closingDay: 5,
+      dueDay: 12,
+    });
 
     const result = await useCase.execute({
       id,
@@ -183,5 +197,71 @@ describe('SaveCreditCardUseCase', () => {
 
     expect(result.isFailure).toBe(true);
     expect(creditCardRepository.items.size).toBe(0);
+  });
+
+  it('does not treat a repository failure on findById as "not found"', async () => {
+    const { useCase, creditCardRepository } = makeSut();
+    jest.spyOn(creditCardRepository, 'findById').mockResolvedValue(Result.fail('DATABASE_ERROR'));
+
+    const result = await useCase.execute({
+      id: Id.createUUID(),
+      userId,
+      name: 'Teste',
+      brand: CreditCardBrand.VISA,
+      closingDay: 5,
+      dueDay: 12,
+    });
+
+    expect(result.errors).toEqual(['DATABASE_ERROR']);
+    expect(creditCardRepository.items.size).toBe(0);
+  });
+
+  it('does not ignore a repository failure on the duplicated name check', async () => {
+    const { useCase, creditCardRepository } = makeSut();
+    jest.spyOn(creditCardRepository, 'findByUserIdAndName').mockResolvedValue(Result.fail('DATABASE_ERROR'));
+
+    const result = await useCase.execute({
+      id: Id.createUUID(),
+      userId,
+      name: 'Teste',
+      brand: CreditCardBrand.VISA,
+      closingDay: 5,
+      dueDay: 12,
+    });
+
+    expect(result.errors).toEqual(['DATABASE_ERROR']);
+    expect(creditCardRepository.items.size).toBe(0);
+  });
+
+  it('refreshes updatedAt and keeps createdAt on update', async () => {
+    const { useCase, creditCardRepository } = makeSut();
+    const id = Id.createUUID();
+    const old = new Date('2020-01-01T00:00:00Z');
+    creditCardRepository.items.set(
+      id,
+      CreditCard.create({
+        id,
+        userId,
+        name: 'Antigo',
+        brand: CreditCardBrand.VISA,
+        closingDay: 5,
+        dueDay: 12,
+        createdAt: old,
+        updatedAt: old,
+      }),
+    );
+
+    const result = await useCase.execute({
+      id,
+      userId,
+      name: 'Novo',
+      brand: CreditCardBrand.VISA,
+      closingDay: 5,
+      dueDay: 12,
+    });
+
+    expect(result.isOk).toBe(true);
+    expect(creditCardRepository.items.get(id)!.createdAt).toEqual(old);
+    expect(creditCardRepository.items.get(id)!.updatedAt.getTime()).toBeGreaterThan(old.getTime());
   });
 });

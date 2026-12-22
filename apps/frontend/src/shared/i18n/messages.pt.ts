@@ -3,6 +3,7 @@ export const errorMessagesPt = {
   ACCOUNT_DUPLICATE_NAME: 'Já existe uma conta com este nome.',
   ACCOUNT_FORBIDDEN: 'Você não tem permissão para acessar esta conta.',
   ACCOUNT_NOT_FOUND: 'Conta não encontrada.',
+  ACCOUNT_PAGE_SIZE_TOO_LARGE: 'O tamanho de página solicitado é maior que o permitido (máximo 50).',
   ACCOUNT_TYPE_INVALID: 'Tipo de conta inválido.',
   AUTH_ADMIN_REQUIRED: 'Você precisa ser administrador para realizar esta ação.',
   AUTH_FIND_ALL_USERS_ERROR: 'Não foi possível carregar a lista de usuários no momento.',

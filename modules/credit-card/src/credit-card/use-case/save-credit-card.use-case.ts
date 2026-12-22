@@ -40,7 +40,7 @@ export class SaveCreditCardUseCase implements UseCase<SaveCreditCardIn, SaveCred
     const existing = await this.creditCardRepository.findById(data.id);
 
     if (existing.isFailure) {
-      return this.create(data);
+      return existing.errors.includes(CreditCardErrors.NOT_FOUND) ? this.create(data) : existing.withFail;
     }
 
     return this.update(existing.instance, data);
@@ -50,6 +50,9 @@ export class SaveCreditCardUseCase implements UseCase<SaveCreditCardIn, SaveCred
     const duplicate = await this.creditCardRepository.findByUserIdAndName(data.userId, data.name);
     if (duplicate.isOk) {
       return Result.fail(CreditCardErrors.DUPLICATE_NAME);
+    }
+    if (!duplicate.errors.includes(CreditCardErrors.NOT_FOUND)) {
+      return duplicate.withFail;
     }
 
     const creditCardResult = CreditCard.tryCreate({
@@ -90,6 +93,9 @@ export class SaveCreditCardUseCase implements UseCase<SaveCreditCardIn, SaveCred
       if (duplicate.isOk && duplicate.instance.id !== existing.id) {
         return Result.fail(CreditCardErrors.DUPLICATE_NAME);
       }
+      if (duplicate.isFailure && !duplicate.errors.includes(CreditCardErrors.NOT_FOUND)) {
+        return duplicate.withFail;
+      }
     }
 
     const updatedResult = existing.cloneWith({
@@ -103,6 +109,7 @@ export class SaveCreditCardUseCase implements UseCase<SaveCreditCardIn, SaveCred
       color: data.color,
       icon: data.icon,
       isActive: data.isActive ?? existing.isActive,
+      updatedAt: new Date(),
     });
     if (updatedResult.isFailure) {
       return updatedResult.withFail;

@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   ConflictException,
   Controller,
@@ -9,8 +8,13 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { AuthenticateUserUseCase, CreateUserUseCase, UserErrors } from '@poupig/auth';
+import {
+  AuthenticateUserUseCase,
+  CreateUserUseCase,
+  UserErrors,
+} from '@poupig/auth';
 import { Public } from '../../shared/decorators';
+import { failureToException } from '../../shared/errors';
 import { PrismaService } from '../../db/prisma.service';
 import { BcryptPasswordCryptoProvider } from './bcrypt-password-crypto.provider';
 import { PasswordPrisma } from './password.prisma';
@@ -61,7 +65,7 @@ export class AuthController {
       if (errors.includes(UserErrors.EMAIL_ALREADY_EXISTS)) {
         throw new ConflictException(errors);
       }
-      throw new BadRequestException(errors);
+      throw failureToException(errors);
     }
 
     return { id: result.instance.id };
@@ -86,10 +90,12 @@ export class AuthController {
     });
 
     if (result.isFailure) {
-      // AuthenticateUserUseCase only ever fails with UserErrors.INVALID_CREDENTIALS
-      // (email not found, password not found, or wrong password all map to the
-      // same code, so the client can never tell which one it was).
-      throw new UnauthorizedException(result.errors ?? [UserErrors.INVALID_CREDENTIALS]);
+      // Email not found, password not found and wrong password all share the same
+      // code, so the client can never tell which one it was.
+      if (result.errors.includes(UserErrors.INVALID_CREDENTIALS)) {
+        throw new UnauthorizedException([UserErrors.INVALID_CREDENTIALS]);
+      }
+      throw failureToException(result.errors);
     }
 
     const accessToken = this.jwtService.sign({

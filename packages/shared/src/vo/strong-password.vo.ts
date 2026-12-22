@@ -27,7 +27,7 @@ export class StrongPassword extends ValueObject<string, ValueObjectConfig> {
 
   public static tryCreate(value: string, config?: ValueObjectConfig): Result<StrongPassword> {
     try {
-      if (value.length < 8) {
+      if (typeof value !== 'string' || value.length < 8) {
         throw new Error(StrongPassword.WEAK_PASSWORD);
       }
       if (!/[A-Z]/.test(value)) {

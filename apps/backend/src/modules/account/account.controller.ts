@@ -15,8 +15,15 @@ import {
   Query,
 } from '@nestjs/common';
 import { Id, PaginatedResultDTO, Result } from '@poupig/shared';
-import { AccountDTO, AccountErrors, AccountType, RemoveAccountUseCase, SaveAccountUseCase } from '@poupig/account';
+import {
+  AccountDTO,
+  AccountErrors,
+  AccountType,
+  RemoveAccountUseCase,
+  SaveAccountUseCase,
+} from '@poupig/account';
 import { CurrentUser } from '../../shared/decorators';
+import { failureToException } from '../../shared/errors';
 import { AccountPrisma } from './account.prisma';
 
 interface SaveAccountBody {
@@ -34,6 +41,7 @@ interface SaveAccountBody {
 const DEFAULT_PAGE = 1;
 const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 50;
+const MAX_PAGE = 1_000_000;
 
 @Controller('accounts')
 export class AccountController {
@@ -73,14 +81,20 @@ export class AccountController {
     @Query('pageSize') pageSizeQuery: string | undefined,
     @CurrentUser('id') userId: string,
   ): Promise<PaginatedResultDTO<AccountDTO>> {
-    const page = this.parsePositiveInt(pageQuery, DEFAULT_PAGE);
+    const page = Math.min(
+      this.parsePositiveInt(pageQuery, DEFAULT_PAGE),
+      MAX_PAGE,
+    );
     const pageSize = this.parsePositiveInt(pageSizeQuery, DEFAULT_PAGE_SIZE);
 
     if (pageSize > MAX_PAGE_SIZE) {
       throw new BadRequestException(['ACCOUNT_PAGE_SIZE_TOO_LARGE']);
     }
 
-    const result = await this.accountPrisma.findAccountsByUserId.execute(userId, { page, pageSize });
+    const result = await this.accountPrisma.findAccountsByUserId.execute(
+      userId,
+      { page, pageSize },
+    );
 
     if (result.isFailure) {
       throw this.toHttpException(result);
@@ -101,7 +115,7 @@ export class AccountController {
     // must fail with 404 instead of silently creating a record at that id.
     const existing = await this.accountPrisma.findById(id);
     if (existing.isFailure) {
-      throw new NotFoundException([AccountErrors.NOT_FOUND]);
+      throw this.toHttpException(existing);
     }
 
     const useCase = new SaveAccountUseCase(this.accountPrisma);
@@ -129,7 +143,10 @@ export class AccountController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(@Param('id') id: string, @CurrentUser('id') userId: string): Promise<void> {
+  async remove(
+    @Param('id') id: string,
+    @CurrentUser('id') userId: string,
+  ): Promise<void> {
     const useCase = new RemoveAccountUseCase(this.accountPrisma);
 
     const result = await useCase.execute({ id, userId });
@@ -139,7 +156,10 @@ export class AccountController {
     }
   }
 
-  private parsePositiveInt(value: string | undefined, fallback: number): number {
+  private parsePositiveInt(
+    value: string | undefined,
+    fallback: number,
+  ): number {
     const parsed = Number(value);
     if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < 1) {
       return fallback;
@@ -159,6 +179,6 @@ export class AccountController {
     if (errors.includes(AccountErrors.DUPLICATE_NAME)) {
       return new ConflictException(errors);
     }
-    return new BadRequestException(errors);
+    return failureToException(errors);
   }
 }

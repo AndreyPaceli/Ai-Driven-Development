@@ -1,5 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { PaginatedInputDTO, PaginatedResultDTO, Result, TransactionContext } from '@poupig/shared';
+import {
+  Id,
+  PaginatedInputDTO,
+  PaginatedResultDTO,
+  Result,
+  TransactionContext,
+} from '@poupig/shared';
 import {
   Account,
   AccountDTO,
@@ -9,7 +15,11 @@ import {
   FindAccountsByUserIdQuery,
 } from '@poupig/account';
 import type { Account as AccountRecord, Prisma } from '@prisma/client';
-import { PrismaService, PrismaTransactionContext } from '../../db/prisma.service';
+import { prismaResult } from '../../db/prisma-result';
+import {
+  PrismaService,
+  PrismaTransactionContext,
+} from '../../db/prisma.service';
 
 type PrismaClientLike = Prisma.TransactionClient;
 
@@ -26,27 +36,51 @@ export class AccountPrisma implements AccountRepository {
 
   constructor(private readonly prisma: PrismaService) {
     this.findAccountsByUserId = {
-      execute: (userId: string, pagination: PaginatedInputDTO) => this._findAccountsByUserId(userId, pagination),
+      execute: (userId: string, pagination: PaginatedInputDTO) =>
+        this._findAccountsByUserId(userId, pagination),
     };
   }
 
-  async create(account: Account, tx?: TransactionContext): Promise<Result<void>> {
-    return Result.tryAsync(async () => {
-      await this.client(tx).account.create({ data: this.fromDomain(account) });
-    });
+  async create(
+    account: Account,
+    tx?: TransactionContext,
+  ): Promise<Result<void>> {
+    return prismaResult(
+      async () => {
+        await this.client(tx).account.create({
+          data: this.fromDomain(account),
+        });
+      },
+      { unique: AccountErrors.DUPLICATE_NAME },
+    );
   }
 
-  async update(account: Account, tx?: TransactionContext): Promise<Result<void>> {
-    return Result.tryAsync(async () => {
-      await this.client(tx).account.update({
-        where: { id: account.id },
-        data: this.fromDomain(account),
-      });
-    });
+  async update(
+    account: Account,
+    tx?: TransactionContext,
+  ): Promise<Result<void>> {
+    return prismaResult(
+      async () => {
+        await this.client(tx).account.update({
+          where: { id: account.id },
+          data: this.fromDomain(account),
+        });
+      },
+      {
+        unique: AccountErrors.DUPLICATE_NAME,
+        notFound: AccountErrors.NOT_FOUND,
+      },
+    );
   }
 
   async findById(id: string): Promise<Result<Account>> {
-    const lookup = await Result.tryAsync(() => this.prisma.client.account.findUnique({ where: { id } }));
+    if (Id.tryCreate(id).isFailure) {
+      return Result.fail(AccountErrors.NOT_FOUND);
+    }
+
+    const lookup = await prismaResult(() =>
+      this.prisma.client.account.findUnique({ where: { id } }),
+    );
     if (lookup.isFailure) {
       return lookup.withFail;
     }
@@ -59,9 +93,19 @@ export class AccountPrisma implements AccountRepository {
     return this.toDomain(record);
   }
 
-  async findByUserIdAndName(userId: string, name: string): Promise<Result<Account>> {
-    const lookup = await Result.tryAsync(() =>
-      this.prisma.client.account.findFirst({ where: { userId, name: name?.trim() } }),
+  async findByUserIdAndName(
+    userId: string,
+    name: string,
+  ): Promise<Result<Account>> {
+    // Without this, Prisma would drop the undefined filter and match any record of the user.
+    if (!name?.trim()) {
+      return Result.fail(AccountErrors.NOT_FOUND);
+    }
+
+    const lookup = await prismaResult(() =>
+      this.prisma.client.account.findFirst({
+        where: { userId, name: name.trim() },
+      }),
     );
     if (lookup.isFailure) {
       return lookup.withFail;
@@ -82,9 +126,12 @@ export class AccountPrisma implements AccountRepository {
    * via `update`, never this method.
    */
   async delete(id: string, tx?: TransactionContext): Promise<Result<void>> {
-    return Result.tryAsync(async () => {
-      await this.client(tx).account.delete({ where: { id } });
-    });
+    return prismaResult(
+      async () => {
+        await this.client(tx).account.delete({ where: { id } });
+      },
+      { notFound: AccountErrors.NOT_FOUND },
+    );
   }
 
   private async _findAccountsByUserId(
@@ -94,7 +141,7 @@ export class AccountPrisma implements AccountRepository {
     const { page, pageSize } = pagination;
     const skip = (page - 1) * pageSize;
 
-    const lookup = await Result.tryAsync(() =>
+    const lookup = await prismaResult(() =>
       Promise.all([
         this.prisma.client.account.findMany({
           where: { userId },

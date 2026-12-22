@@ -8,6 +8,11 @@
  * tocar em `document.cookie`.
  */
 
+/** `Secure` só em HTTPS: em `http://localhost` o navegador poderia descartar o cookie. */
+function secureFlag(): string {
+  return window.location.protocol === 'https:' ? '; Secure' : '';
+}
+
 export function getCookie(name: string): string | null {
   if (typeof document === 'undefined') {
     return null;
@@ -23,7 +28,7 @@ export function setCookie(name: string, value: string, days: number): void {
   }
 
   const expires = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toUTCString();
-  document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
+  document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax${secureFlag()}`;
 }
 
 export function deleteCookie(name: string): void {
@@ -31,5 +36,5 @@ export function deleteCookie(name: string): void {
     return;
   }
 
-  document.cookie = `${encodeURIComponent(name)}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Lax`;
+  document.cookie = `${encodeURIComponent(name)}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Lax${secureFlag()}`;
 }

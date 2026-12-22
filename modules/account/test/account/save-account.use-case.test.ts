@@ -1,5 +1,5 @@
-import { Id } from '@poupig/shared';
-import { AccountErrors, AccountType, SaveAccountUseCase } from '../../src/account';
+import { Id, Result } from '@poupig/shared';
+import { Account, AccountErrors, AccountType, SaveAccountUseCase } from '../../src/account';
 import { InMemoryAccountRepository } from '../mock/in-memory-account.repository';
 
 const userId = '11111111-1111-1111-1111-111111111111';
@@ -127,5 +127,41 @@ describe('SaveAccountUseCase', () => {
 
     expect(result.isFailure).toBe(true);
     expect(accountRepository.items.size).toBe(0);
+  });
+
+  it('does not treat a repository failure on findById as "not found"', async () => {
+    const { useCase, accountRepository } = makeSut();
+    jest.spyOn(accountRepository, 'findById').mockResolvedValue(Result.fail('DATABASE_ERROR'));
+
+    const result = await useCase.execute({ id: Id.createUUID(), userId, name: 'Teste', type: AccountType.CHECKING });
+
+    expect(result.errors).toEqual(['DATABASE_ERROR']);
+    expect(accountRepository.items.size).toBe(0);
+  });
+
+  it('does not ignore a repository failure on the duplicated name check', async () => {
+    const { useCase, accountRepository } = makeSut();
+    jest.spyOn(accountRepository, 'findByUserIdAndName').mockResolvedValue(Result.fail('DATABASE_ERROR'));
+
+    const result = await useCase.execute({ id: Id.createUUID(), userId, name: 'Teste', type: AccountType.CHECKING });
+
+    expect(result.errors).toEqual(['DATABASE_ERROR']);
+    expect(accountRepository.items.size).toBe(0);
+  });
+
+  it('refreshes updatedAt and keeps createdAt on update', async () => {
+    const { useCase, accountRepository } = makeSut();
+    const id = Id.createUUID();
+    const old = new Date('2020-01-01T00:00:00Z');
+    accountRepository.items.set(
+      id,
+      Account.create({ id, userId, name: 'Antigo', type: AccountType.CHECKING, createdAt: old, updatedAt: old }),
+    );
+
+    const result = await useCase.execute({ id, userId, name: 'Novo', type: AccountType.CHECKING });
+
+    expect(result.isOk).toBe(true);
+    expect(accountRepository.items.get(id)!.createdAt).toEqual(old);
+    expect(accountRepository.items.get(id)!.updatedAt.getTime()).toBeGreaterThan(old.getTime());
   });
 });

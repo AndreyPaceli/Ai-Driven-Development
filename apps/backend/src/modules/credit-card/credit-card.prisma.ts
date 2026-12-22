@@ -1,5 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { PaginatedInputDTO, PaginatedResultDTO, Result, TransactionContext } from '@poupig/shared';
+import {
+  Id,
+  PaginatedInputDTO,
+  PaginatedResultDTO,
+  Result,
+  TransactionContext,
+} from '@poupig/shared';
 import {
   CreditCard,
   CreditCardBrand,
@@ -9,7 +15,11 @@ import {
   FindCreditCardsByUserIdQuery,
 } from '@poupig/credit-card';
 import type { CreditCard as CreditCardRecord, Prisma } from '@prisma/client';
-import { PrismaService, PrismaTransactionContext } from '../../db/prisma.service';
+import { prismaResult } from '../../db/prisma-result';
+import {
+  PrismaService,
+  PrismaTransactionContext,
+} from '../../db/prisma.service';
 
 type PrismaClientLike = Prisma.TransactionClient;
 
@@ -30,23 +40,46 @@ export class CreditCardPrisma implements CreditCardRepository {
     };
   }
 
-  async create(creditCard: CreditCard, tx?: TransactionContext): Promise<Result<void>> {
-    return Result.tryAsync(async () => {
-      await this.client(tx).creditCard.create({ data: this.fromDomain(creditCard) });
-    });
+  async create(
+    creditCard: CreditCard,
+    tx?: TransactionContext,
+  ): Promise<Result<void>> {
+    return prismaResult(
+      async () => {
+        await this.client(tx).creditCard.create({
+          data: this.fromDomain(creditCard),
+        });
+      },
+      { unique: CreditCardErrors.DUPLICATE_NAME },
+    );
   }
 
-  async update(creditCard: CreditCard, tx?: TransactionContext): Promise<Result<void>> {
-    return Result.tryAsync(async () => {
-      await this.client(tx).creditCard.update({
-        where: { id: creditCard.id },
-        data: this.fromDomain(creditCard),
-      });
-    });
+  async update(
+    creditCard: CreditCard,
+    tx?: TransactionContext,
+  ): Promise<Result<void>> {
+    return prismaResult(
+      async () => {
+        await this.client(tx).creditCard.update({
+          where: { id: creditCard.id },
+          data: this.fromDomain(creditCard),
+        });
+      },
+      {
+        unique: CreditCardErrors.DUPLICATE_NAME,
+        notFound: CreditCardErrors.NOT_FOUND,
+      },
+    );
   }
 
   async findById(id: string): Promise<Result<CreditCard>> {
-    const lookup = await Result.tryAsync(() => this.prisma.client.creditCard.findUnique({ where: { id } }));
+    if (Id.tryCreate(id).isFailure) {
+      return Result.fail(CreditCardErrors.NOT_FOUND);
+    }
+
+    const lookup = await prismaResult(() =>
+      this.prisma.client.creditCard.findUnique({ where: { id } }),
+    );
     if (lookup.isFailure) {
       return lookup.withFail;
     }
@@ -59,9 +92,19 @@ export class CreditCardPrisma implements CreditCardRepository {
     return this.toDomain(record);
   }
 
-  async findByUserIdAndName(userId: string, name: string): Promise<Result<CreditCard>> {
-    const lookup = await Result.tryAsync(() =>
-      this.prisma.client.creditCard.findFirst({ where: { userId, name: name?.trim() } }),
+  async findByUserIdAndName(
+    userId: string,
+    name: string,
+  ): Promise<Result<CreditCard>> {
+    // Without this, Prisma would drop the undefined filter and match any record of the user.
+    if (!name?.trim()) {
+      return Result.fail(CreditCardErrors.NOT_FOUND);
+    }
+
+    const lookup = await prismaResult(() =>
+      this.prisma.client.creditCard.findFirst({
+        where: { userId, name: name.trim() },
+      }),
     );
     if (lookup.isFailure) {
       return lookup.withFail;
@@ -82,9 +125,12 @@ export class CreditCardPrisma implements CreditCardRepository {
    * via `update`, never this method.
    */
   async delete(id: string, tx?: TransactionContext): Promise<Result<void>> {
-    return Result.tryAsync(async () => {
-      await this.client(tx).creditCard.delete({ where: { id } });
-    });
+    return prismaResult(
+      async () => {
+        await this.client(tx).creditCard.delete({ where: { id } });
+      },
+      { notFound: CreditCardErrors.NOT_FOUND },
+    );
   }
 
   private async _findCreditCardsByUserId(
@@ -94,7 +140,7 @@ export class CreditCardPrisma implements CreditCardRepository {
     const { page, pageSize } = pagination;
     const skip = (page - 1) * pageSize;
 
-    const lookup = await Result.tryAsync(() =>
+    const lookup = await prismaResult(() =>
       Promise.all([
         this.prisma.client.creditCard.findMany({
           where: { userId },
@@ -164,7 +210,9 @@ export class CreditCardPrisma implements CreditCardRepository {
     };
   }
 
-  private fromDomain(creditCard: CreditCard): Prisma.CreditCardUncheckedCreateInput {
+  private fromDomain(
+    creditCard: CreditCard,
+  ): Prisma.CreditCardUncheckedCreateInput {
     return {
       id: creditCard.id,
       userId: creditCard.userId,

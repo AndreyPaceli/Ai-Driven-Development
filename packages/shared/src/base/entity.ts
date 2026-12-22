@@ -114,7 +114,10 @@ export abstract class Entity<Type, Props extends EntityProps> {
     }
 
     for (const key of Object.keys(source)) {
-      if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
+      const isNestedObject =
+        source[key] && typeof source[key] === 'object' && !Array.isArray(source[key]) && !(source[key] instanceof Date);
+
+      if (isNestedObject) {
         if (!target[key]) target[key] = {};
         this.deepMerge(target[key], source[key]);
       } else {

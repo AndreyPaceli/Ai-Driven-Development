@@ -1,3 +1,4 @@
+import { Result } from '@poupig/shared';
 import { AuthenticateUserUseCase, CreateUserUseCase } from '../../src/app';
 import { UserErrors } from '../../src/user';
 import { FakePasswordCryptoProvider } from '../mock/fake-password-crypto.provider';
@@ -130,5 +131,24 @@ describe('AuthenticateUserUseCase', () => {
 
     expect(result.isFailure).toBe(true);
     expect(result.errors).toContain(UserErrors.INVALID_CREDENTIALS);
+  });
+
+  it('runs the password comparison even when the email is not registered', async () => {
+    const { useCase, cryptoProvider } = makeSut();
+    const compare = jest.spyOn(cryptoProvider, 'compare');
+
+    const result = await useCase.execute({ email: 'ninguem@poupig.dev', password: 'x' });
+
+    expect(result.errors).toEqual([UserErrors.INVALID_CREDENTIALS]);
+    expect(compare).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not report a repository failure as invalid credentials', async () => {
+    const { useCase, userRepository } = makeSut();
+    jest.spyOn(userRepository, 'findByEmail').mockResolvedValue(Result.fail('DATABASE_ERROR'));
+
+    const result = await useCase.execute({ email: validInput.email, password: validInput.password });
+
+    expect(result.errors).toEqual(['DATABASE_ERROR']);
   });
 });
