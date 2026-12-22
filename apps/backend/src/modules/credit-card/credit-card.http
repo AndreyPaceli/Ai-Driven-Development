@@ -1,0 +1,192 @@
+@host = http://localhost:4000
+
+### How to obtain a token for the requests below
+# `POST /auth/login` is implemented — use it to get a real JWT for a seeded user
+# (e.g. `usuario@formacao.dev` / `#Senha123`, seeded by `npm run prisma:seed`).
+# @name login
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "usuario@formacao.dev",
+  "password": "#Senha123"
+}
+
+### Paste the `accessToken` from the response above as `@token`.
+# For the "another user's account" (403) scenario, log in as a different seeded
+# user (e.g. any other row from `prisma/seed/data/users.json`) and paste the
+# resulting `accessToken` as `@token2`.
+@token = PASTE_A_VALID_JWT_HERE
+@token2 = PASTE_A_DIFFERENT_USER_JWT_HERE
+
+### 1. Request without authentication is rejected (expects 401 Unauthorized)
+GET {{host}}/credit-cards
+
+### 2. Successful credit card creation (expects 201 + { "id": "<uuid>" })
+# @name createCreditCard
+POST {{host}}/credit-cards
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Cartão Teste REST Client",
+  "description": "Cartão criado pelo teste de integração",
+  "brand": "VISA",
+  "lastFourDigits": "4321",
+  "closingDay": 10,
+  "dueDay": 17,
+  "limit": 500000,
+  "color": "#3366FF",
+  "icon": "credit-card"
+}
+
+### 3. List credit cards of the authenticated user, default pagination (expects 200 + { data, meta })
+GET {{host}}/credit-cards
+Authorization: Bearer {{token}}
+
+### 4. List with explicit page/pageSize within the limit (expects 200 + meta.pageSize = 3)
+GET {{host}}/credit-cards?page=1&pageSize=3
+Authorization: Bearer {{token}}
+
+### 5. pageSize above the 50 limit (expects 400 Bad Request — CREDIT_CARD_PAGE_SIZE_TOO_LARGE)
+GET {{host}}/credit-cards?pageSize=51
+Authorization: Bearer {{token}}
+
+### 6. Page beyond the last one (expects 200 + empty data array, correct meta.total/meta.totalPages)
+GET {{host}}/credit-cards?page=9999&pageSize=20
+Authorization: Bearer {{token}}
+
+### 7. Update the credit card created above with success (expects 200 + { "id": "<uuid>" })
+# Replace :id with the id returned by request 2.
+PUT {{host}}/credit-cards/REPLACE_WITH_CREDIT_CARD_ID
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Cartão Teste REST Client (editado)",
+  "description": "Descrição atualizada pelo teste de integração",
+  "brand": "VISA",
+  "lastFourDigits": "4321",
+  "closingDay": 10,
+  "dueDay": 17,
+  "limit": 600000,
+  "color": "#3366FF",
+  "icon": "credit-card",
+  "isActive": true
+}
+
+### 8. Deactivate the credit card (toggle isActive = false, expects 200 + { "id": "<uuid>" })
+# Replace :id with the id returned by request 2.
+PUT {{host}}/credit-cards/REPLACE_WITH_CREDIT_CARD_ID
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Cartão Teste REST Client (editado)",
+  "brand": "VISA",
+  "closingDay": 10,
+  "dueDay": 17,
+  "isActive": false
+}
+
+### 9. Reactivate the credit card (toggle isActive = true again, expects 200 + { "id": "<uuid>" })
+# Replace :id with the id returned by request 2.
+PUT {{host}}/credit-cards/REPLACE_WITH_CREDIT_CARD_ID
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Cartão Teste REST Client (editado)",
+  "brand": "VISA",
+  "closingDay": 10,
+  "dueDay": 17,
+  "isActive": true
+}
+
+### 10. Permanently remove the credit card created above (expects 204 No Content, hard delete)
+# Replace :id with the id returned by request 2.
+DELETE {{host}}/credit-cards/REPLACE_WITH_CREDIT_CARD_ID
+Authorization: Bearer {{token}}
+
+### 11. Duplicated name on creation (expects 409 Conflict — CREDIT_CARD_DUPLICATE_NAME)
+# Uses a name that already exists for this user (seeded by `credit-cards.json`,
+# e.g. "Nubank Roxinho"). Only 409 if the authenticated user (owner of `{{token}}`)
+# already has a credit card named "Nubank Roxinho".
+POST {{host}}/credit-cards
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Nubank Roxinho",
+  "brand": "MASTERCARD",
+  "closingDay": 5,
+  "dueDay": 12
+}
+
+### 12. PUT on a non-existent id (expects 404 Not Found — CREDIT_CARD_NOT_FOUND, does NOT create)
+PUT {{host}}/credit-cards/00000000-0000-0000-0000-000000000000
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Não deveria ser criado",
+  "brand": "VISA",
+  "closingDay": 10,
+  "dueDay": 17
+}
+
+### 13. Credit card of another user — forbidden (expects 403 Forbidden — CREDIT_CARD_FORBIDDEN)
+# Uses `{{token2}}` (a different user) trying to update the credit card created in
+# request 2 (owned by the user behind `{{token}}`). Replace :id with the id returned
+# by request 2 (run request 2 again first if it was already deleted by request 10).
+PUT {{host}}/credit-cards/REPLACE_WITH_CREDIT_CARD_ID
+Content-Type: application/json
+Authorization: Bearer {{token2}}
+
+{
+  "name": "Tentativa de sequestro de cartão",
+  "brand": "VISA",
+  "closingDay": 10,
+  "dueDay": 17
+}
+
+### 14. Non-existent credit card on delete (expects 404 Not Found — CREDIT_CARD_NOT_FOUND)
+DELETE {{host}}/credit-cards/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{token}}
+
+### 15. Invalid payload — empty name (expects 400 Bad Request)
+POST {{host}}/credit-cards
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "",
+  "brand": "VISA",
+  "closingDay": 10,
+  "dueDay": 17
+}
+
+### 16. Invalid payload — closingDay out of range (expects 400 Bad Request)
+POST {{host}}/credit-cards
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Cartão Dia Invalido",
+  "brand": "VISA",
+  "closingDay": 32,
+  "dueDay": 17
+}
+
+### 17. Invalid payload — malformed lastFourDigits (expects 400 Bad Request)
+POST {{host}}/credit-cards
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Cartão Digitos Invalidos",
+  "brand": "VISA",
+  "lastFourDigits": "12a4",
+  "closingDay": 10,
+  "dueDay": 17
+}

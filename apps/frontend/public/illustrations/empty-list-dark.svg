@@ -1,0 +1,90 @@
+<svg viewBox="0 0 1200 700" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustracao de lista vazia aguardando novos itens">
+  <defs>
+    <linearGradient id="el-bg" x1="0" y1="0" x2="1200" y2="700" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#020409"/>
+    </linearGradient>
+    <linearGradient id="el-card" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.02"/>
+    </linearGradient>
+    <linearGradient id="el-accent" x1="0" y1="0" x2="1" y2="0" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#e4e4e7"/>
+      <stop offset="1" stop-color="#71717a"/>
+    </linearGradient>
+    <radialGradient id="el-glow" cx="0.5" cy="0.42" r="0.6">
+      <stop offset="0" stop-color="#3b4a66" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#3b4a66" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- backdrop -->
+  <rect width="1200" height="700" rx="28" fill="url(#el-bg)"/>
+  <rect x="140" y="60" width="920" height="580" rx="120" fill="url(#el-glow)"/>
+
+  <!-- list panel -->
+  <g>
+    <rect x="140" y="100" width="920" height="500" rx="28" fill="#0c1424" stroke="#ffffff" stroke-opacity="0.08"/>
+
+    <!-- header -->
+    <circle cx="199" cy="150" r="14" fill="url(#el-accent)"/>
+    <rect x="227" y="142" width="140" height="16" rx="8" fill="#ffffff" fill-opacity="0.18"/>
+    <rect x="227" y="164" width="100" height="12" rx="6" fill="#ffffff" fill-opacity="0.08"/>
+
+    <!-- search bar -->
+    <rect x="760" y="128" width="260" height="44" rx="22" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.08"/>
+    <circle cx="789" cy="150" r="8" fill="none" stroke="url(#el-accent)" stroke-width="3"/>
+    <line x1="795" y1="156" x2="803" y2="164" stroke="url(#el-accent)" stroke-width="3" stroke-linecap="round"/>
+    <rect x="816" y="143" width="140" height="14" rx="7" fill="#ffffff" fill-opacity="0.12"/>
+
+    <!-- column labels -->
+    <g fill="#ffffff" fill-opacity="0.14">
+      <rect x="199" y="212" width="90" height="10" rx="5"/>
+      <rect x="360" y="212" width="90" height="10" rx="5"/>
+      <rect x="560" y="212" width="70" height="10" rx="5"/>
+      <rect x="900" y="212" width="60" height="10" rx="5"/>
+    </g>
+    <line x1="199" y1="238" x2="1020" y2="238" stroke="#ffffff" stroke-opacity="0.08"/>
+
+    <!-- ghost rows -->
+    <g stroke="#ffffff" stroke-opacity="0.10" stroke-dasharray="6 8">
+      <rect x="199" y="258" width="821" height="64" rx="14" fill="#ffffff" fill-opacity="0.015"/>
+      <rect x="199" y="336" width="821" height="64" rx="14" fill="#ffffff" fill-opacity="0.015"/>
+      <rect x="199" y="414" width="821" height="64" rx="14" fill="#ffffff" fill-opacity="0.015"/>
+      <rect x="199" y="492" width="821" height="64" rx="14" fill="#ffffff" fill-opacity="0.015"/>
+    </g>
+    <g fill="#ffffff" fill-opacity="0.06">
+      <circle cx="239" cy="290" r="16"/>
+      <circle cx="239" cy="368" r="16"/>
+      <circle cx="239" cy="446" r="16"/>
+      <circle cx="239" cy="524" r="16"/>
+    </g>
+    <g fill="#ffffff" fill-opacity="0.08">
+      <rect x="272" y="276" width="150" height="12" rx="6"/>
+      <rect x="272" y="354" width="150" height="12" rx="6"/>
+      <rect x="272" y="432" width="150" height="12" rx="6"/>
+      <rect x="272" y="510" width="150" height="12" rx="6"/>
+      <rect x="272" y="298" width="96" height="10" rx="5" fill-opacity="0.05"/>
+      <rect x="272" y="376" width="96" height="10" rx="5" fill-opacity="0.05"/>
+      <rect x="272" y="454" width="96" height="10" rx="5" fill-opacity="0.05"/>
+      <rect x="272" y="532" width="96" height="10" rx="5" fill-opacity="0.05"/>
+    </g>
+    <g fill="#ffffff" fill-opacity="0.07">
+      <rect x="900" y="282" width="90" height="16" rx="8"/>
+      <rect x="900" y="360" width="90" height="16" rx="8"/>
+      <rect x="900" y="438" width="90" height="16" rx="8"/>
+      <rect x="900" y="516" width="90" height="16" rx="8"/>
+    </g>
+  </g>
+
+  <!-- floating "empty" badge -->
+  <g transform="translate(600 350)">
+    <circle r="64" fill="#0c1424" stroke="#ffffff" stroke-opacity="0.10"/>
+    <circle r="64" fill="url(#el-glow)" opacity="0.6"/>
+    <g stroke="url(#el-accent)" stroke-width="6" stroke-linecap="round" fill="none">
+      <line x1="0" y1="-24" x2="0" y2="24"/>
+      <line x1="-24" y1="0" x2="24" y2="0"/>
+    </g>
+  </g>
+</svg>

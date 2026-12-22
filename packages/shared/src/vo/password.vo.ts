@@ -3,8 +3,10 @@ import { Metadata } from '../base/metadata';
 import { ValidationError } from '../base/validation-error';
 
 export class Password {
+  readonly value: string;
+
   constructor(
-    readonly value?: string,
+    value?: string,
     readonly meta?: Metadata,
   ) {
     if (!value?.trim()) {
@@ -13,6 +15,7 @@ export class Password {
         meta: { ...meta?.props, value: undefined },
       });
     }
+    this.value = value;
   }
 
   static create(value?: string, meta?: Metadata): Password {

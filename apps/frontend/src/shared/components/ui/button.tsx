@@ -12,6 +12,7 @@ const buttonVariants = cva(
         secondary: 'bg-secondary text-secondary-foreground hover:opacity-90',
         outline: 'border border-input bg-background hover:bg-accent hover:text-accent-foreground',
         ghost: 'hover:bg-accent hover:text-accent-foreground',
+        destructive: 'bg-red-600 text-white hover:bg-red-500 disabled:bg-red-900/70 disabled:text-red-200',
       },
       size: {
         default: 'h-10 px-4 py-2',

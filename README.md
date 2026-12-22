@@ -1,159 +1,78 @@
-# Turborepo starter
+# AI Driven Development: estudo e portfólio
 
-This Turborepo starter is maintained by the Turborepo core team.
+Estudo pessoal de **Andrey Paceli** sobre desenvolvimento de software guiado por IA, feito com auxílio do **Claude Code**.
 
-## Using this example
+O repositório tem duas partes:
 
-Run the following command:
+1. **Skills**: 12 guias que ensinam a IA a trabalhar com método, da ideia até a revisão.
+2. **Poupig**: um sistema de finanças pessoais construído com esse método.
 
-```sh
-npx create-turbo@latest
-```
+## Créditos
 
-## What's inside?
+Baseado na trilha **AI Driven Development**, do professor **Leonardo Leitão** (Cod3r), da [Formação Dev](https://escola.formacao.dev).
 
-This Turborepo includes the following packages/apps:
+- A base do Poupig (estrutura inicial, pacote compartilhado, template visual e as skills em `.claude/skills`) é material do curso.
+- Login, contas e cartões foram desenvolvidos sobre essa base, seguindo o projeto proposto nas aulas.
+- As skills em `skills/` resumem o método em palavras próprias.
 
-### Apps and Packages
+Este não é um repositório oficial do curso.
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+## Skills
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+| Skill | Para que serve |
+|---|---|
+| `aidd-curso` | mapa do método: qual skill usar em cada momento |
+| `aidd-estruturar-pedido` | transformar um pedido solto em um pedido claro |
+| `aidd-modelar-dominio` | entender o problema e desenhar módulos antes do código |
+| `aidd-escrever-spec` | escrever a especificação que a IA vai executar |
+| `aidd-executar-spec` | implementar a especificação com verificação a cada etapa |
+| `aidd-modelo-de-codigo` | padrão de código de backend e frontend |
+| `aidd-clonar-feature` | criar uma feature a partir de outra parecida |
+| `aidd-revisar-fronteiras` | conferir se a arquitetura foi respeitada |
+| `aidd-criar-skills-do-projeto` | transformar trabalho repetido em skill |
+| `aidd-memoria-projeto` | guardar o contexto do projeto para a IA |
+| `aidd-loop-engineering` | rodar várias especificações em sequência |
+| `aidd-migrar-template-ui` | adotar um template visual em camadas |
 
-### Utilities
+Para usar, copie as pastas de `skills/` para `~/.claude/skills/`.
 
-This Turborepo has some additional tools already setup for you:
+## Poupig
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+**O que já funciona:** cadastro e login de usuário, contas e cartões de crédito, com listas paginadas.
 
-### Build
+**Tecnologias:** TypeScript, NestJS, Prisma, PostgreSQL, Next.js e Turborepo.
 
-To build all apps and packages, run the following command:
+| Pasta | Conteúdo |
+|---|---|
+| `modules/` | regras de negócio, sem depender de framework |
+| `apps/backend` | API e banco de dados |
+| `apps/frontend` | telas |
+| `packages/shared` | peças comuns |
+| `openspec/` | especificações de cada entrega |
+| `.docs/prompts` | pedidos usados com a IA |
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+### Como rodar
 
-```sh
-cd my-turborepo
-turbo build
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo build
-npm dlx turbo build
-npm exec turbo build
-```
-
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo build --filter=docs
-```
-
-Without global `turbo`:
+Precisa de Node 18 ou mais novo e Docker.
 
 ```sh
-npx turbo build --filter=docs
-npm exec turbo build --filter=docs
-npm exec turbo build --filter=docs
+npm install
+cp apps/backend/.env.example apps/backend/.env
+cp apps/frontend/.env.example apps/frontend/.env
 ```
 
-### Develop
-
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+Troque o valor de `JWT_SECRET` em `apps/backend/.env`. Depois:
 
 ```sh
-cd my-turborepo
-turbo dev
+cd apps/backend
+npm run db:start
+npm run prisma:generate
+npm run prisma:migrate:deploy
+npm run prisma:seed
+cd ../..
+npm run dev
 ```
 
-Without global `turbo`, use your package manager:
+Testes: `npm run test`
 
-```sh
-cd my-turborepo
-npx turbo dev
-npm exec turbo dev
-npm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-npm exec turbo dev --filter=web
-npm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-npm exec turbo login
-npm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-npm exec turbo link
-npm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+É um projeto de estudo, não um sistema pronto para produção.

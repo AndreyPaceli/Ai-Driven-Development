@@ -1,0 +1,83 @@
+@host = http://localhost:4000
+
+### 1. Successful registration (expects 201 + { "id": "<uuid>" })
+# Use a fresh, unique email each run to avoid the unique-email conflict.
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Novo Usuario",
+  "email": "novo.usuario@poupig.dev",
+  "password": "#Senha123",
+  "avatarUrl": "https://poupig.dev/avatar.png"
+}
+
+### 2. Duplicated email (expects 409 Conflict — USER_EMAIL_ALREADY_EXISTS)
+# `usuario@formacao.dev` is created by the seed.
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Usuario Formacao",
+  "email": "usuario@formacao.dev",
+  "password": "#Senha123"
+}
+
+### 3. Invalid payload — weak password (expects 400 Bad Request)
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Fulano Silva",
+  "email": "fulano.silva@poupig.dev",
+  "password": "123"
+}
+
+### 4. Invalid payload — malformed email (expects 400 Bad Request)
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Beltrano Souza",
+  "email": "not-an-email",
+  "password": "#Senha123"
+}
+
+### 5. Invalid payload — invalid name (expects 400 Bad Request)
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "X",
+  "email": "beltrano.souza@poupig.dev",
+  "password": "#Senha123"
+}
+
+### 6. Successful login (expects 200 + { "accessToken": "...", "user": {...} })
+# `usuario@formacao.dev` / `#Senha123` is created by the seed.
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "usuario@formacao.dev",
+  "password": "#Senha123"
+}
+
+### 7. Login with non-existent email (expects 401 Unauthorized — USER_INVALID_CREDENTIALS)
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "nao.existe@poupig.dev",
+  "password": "#Senha123"
+}
+
+### 8. Login with wrong password (expects 401 Unauthorized — USER_INVALID_CREDENTIALS)
+# Same error code as case 7 — must not reveal whether the email exists.
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "usuario@formacao.dev",
+  "password": "#SenhaErrada123"
+}

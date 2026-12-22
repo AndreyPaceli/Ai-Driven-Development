@@ -20,4 +20,6 @@ export type {
   SchemaField,
   Refinement,
   SchemaObject,
+  ValueObjectClass,
+  VOResult,
 } from './types';

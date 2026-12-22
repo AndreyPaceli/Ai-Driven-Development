@@ -1,0 +1,30 @@
+// Prisma models for module: auth
+
+model User {
+  id        String    @id @db.Uuid
+  name      String
+  email     String    @unique
+  avatarUrl String?   @map("avatar_url")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  password Password?
+  accounts Account[]
+  creditCards CreditCard[]
+
+  @@map("users")
+}
+
+model Password {
+  id        String    @id @db.Uuid
+  value     String
+  userId    String    @unique @map("user_id") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("passwords")
+}

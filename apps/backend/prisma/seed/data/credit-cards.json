@@ -1,0 +1,92 @@
+[
+  {
+    "userEmail": "usuario@formacao.dev",
+    "name": "Nubank Roxinho",
+    "description": "Cartão usado no dia a dia para compras",
+    "brand": "MASTERCARD",
+    "lastFourDigits": "1234",
+    "closingDay": 5,
+    "dueDay": 12,
+    "limit": 500000,
+    "color": "#8A05BE",
+    "icon": "credit-card",
+    "isActive": true
+  },
+  {
+    "userEmail": "usuario@formacao.dev",
+    "name": "Inter Gold",
+    "description": "Cartão para compras online",
+    "brand": "VISA",
+    "lastFourDigits": "5678",
+    "closingDay": 10,
+    "dueDay": 17,
+    "limit": 800000,
+    "color": "#FF7A00",
+    "icon": "credit-card",
+    "isActive": true
+  },
+  {
+    "userEmail": "usuario@formacao.dev",
+    "name": "Bradesco Elo",
+    "description": "Uso corporativo em despesas de trabalho",
+    "brand": "ELO",
+    "lastFourDigits": "9012",
+    "closingDay": 20,
+    "dueDay": 27,
+    "limit": 300000,
+    "color": "#CC092F",
+    "icon": "credit-card",
+    "isActive": true
+  },
+  {
+    "userEmail": "usuario@formacao.dev",
+    "name": "Amex Platinum",
+    "description": "Usado para viagens e acúmulo de milhas",
+    "brand": "AMEX",
+    "lastFourDigits": "3456",
+    "closingDay": 1,
+    "dueDay": 8,
+    "limit": 1500000,
+    "color": "#016FD0",
+    "icon": "plane",
+    "isActive": true
+  },
+  {
+    "userEmail": "usuario@formacao.dev",
+    "name": "Hipercard Supermercado",
+    "description": "Uso em supermercados parceiros",
+    "brand": "HIPERCARD",
+    "lastFourDigits": "7890",
+    "closingDay": 15,
+    "dueDay": 22,
+    "limit": 200000,
+    "color": "#B3131B",
+    "icon": "shopping-cart",
+    "isActive": true
+  },
+  {
+    "userEmail": "usuario@formacao.dev",
+    "name": "Diners Antigo",
+    "description": "Cartão mantido por histórico, hoje desativado",
+    "brand": "DINERS",
+    "lastFourDigits": "2468",
+    "closingDay": 25,
+    "dueDay": 2,
+    "limit": 100000,
+    "color": "#004A97",
+    "icon": "credit-card",
+    "isActive": false
+  },
+  {
+    "userEmail": "usuario@formacao.dev",
+    "name": "Cartão Loja Outros",
+    "description": "Cartão de loja parceira",
+    "brand": "OTHER",
+    "closingDay": 8,
+    "dueDay": 15,
+    "limit": 50000,
+    "color": "#22C55E",
+    "icon": "store",
+    "isActive": true
+  }
+]

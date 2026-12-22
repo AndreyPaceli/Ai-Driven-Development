@@ -1,0 +1,5 @@
+export const AccountErrors = {
+  NOT_FOUND: 'ACCOUNT_NOT_FOUND',
+  FORBIDDEN: 'ACCOUNT_FORBIDDEN',
+  DUPLICATE_NAME: 'ACCOUNT_DUPLICATE_NAME',
+} as const;

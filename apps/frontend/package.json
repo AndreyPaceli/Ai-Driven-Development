@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "check-types": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@radix-ui/react-checkbox": "^1.3.5",
@@ -30,7 +31,10 @@
     "react-hook-form": "^7.80.0",
     "recharts": "^3.9.0",
     "sonner": "^2.0.7",
-    "tailwind-merge": "^3.6.0"
+    "tailwind-merge": "^3.6.0",
+    "@poupig/auth": "*",
+    "@poupig/account": "*",
+    "@poupig/credit-card": "*"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

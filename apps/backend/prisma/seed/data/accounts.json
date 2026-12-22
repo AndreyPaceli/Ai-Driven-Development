@@ -1,0 +1,68 @@
+[
+  {
+    "userEmail": "usuario@formacao.dev",
+    "name": "Conta Corrente Nubank",
+    "description": "Conta corrente principal para o dia a dia",
+    "type": "CHECKING",
+    "financialInstitution": "Nubank",
+    "agency": "0001",
+    "accountNumber": "123456-7",
+    "color": "#8A05BE",
+    "icon": "landmark",
+    "isActive": true
+  },
+  {
+    "userEmail": "usuario@formacao.dev",
+    "name": "Poupança Caixa",
+    "description": "Reserva de emergência",
+    "type": "SAVINGS",
+    "financialInstitution": "Caixa Econômica Federal",
+    "agency": "1234",
+    "accountNumber": "00098765-4",
+    "color": "#005CA9",
+    "icon": "piggy-bank",
+    "isActive": true
+  },
+  {
+    "userEmail": "usuario@formacao.dev",
+    "name": "Carteira",
+    "description": "Dinheiro físico em espécie",
+    "type": "CASH",
+    "color": "#22C55E",
+    "icon": "wallet",
+    "isActive": true
+  },
+  {
+    "userEmail": "usuario@formacao.dev",
+    "name": "Investimentos XP",
+    "description": "Renda fixa e variável",
+    "type": "INVESTMENT",
+    "financialInstitution": "XP Investimentos",
+    "accountNumber": "555222-1",
+    "color": "#FFB800",
+    "icon": "trending-up",
+    "isActive": true
+  },
+  {
+    "userEmail": "usuario@formacao.dev",
+    "name": "Vale Refeição",
+    "description": "Saldo de benefício alimentação",
+    "type": "OTHER",
+    "financialInstitution": "Alelo",
+    "color": "#FF6600",
+    "icon": "utensils",
+    "isActive": true
+  },
+  {
+    "userEmail": "usuario@formacao.dev",
+    "name": "Conta Antiga Bradesco",
+    "description": "Conta desativada, mantida por histórico",
+    "type": "CHECKING",
+    "financialInstitution": "Bradesco",
+    "agency": "4321",
+    "accountNumber": "01122-3",
+    "color": "#CC092F",
+    "icon": "landmark",
+    "isActive": false
+  }
+]

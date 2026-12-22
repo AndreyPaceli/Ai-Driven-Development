@@ -1,0 +1,133 @@
+@host = http://localhost:4000
+
+### How to obtain a token for the requests below
+# There is no `POST /auth/login` endpoint yet (planned in `.docs/prompts/04-auth-login-usuario.md`,
+# not implemented as of this change) — `POST /auth/register` returns the created user's `id` but not
+# a JWT. Until login exists, generate a short-lived token manually (locally, never commit it):
+#
+#   node -e "
+#     require('dotenv').config();
+#     const jwt = require('jsonwebtoken');
+#     console.log(jwt.sign(
+#       { sub: '<user-uuid>', name: '<user-name>', email: '<user-email>' },
+#       process.env.JWT_SECRET,
+#       { expiresIn: '1h' },
+#     ));
+#   "
+#
+# Run it from `apps/backend` so `dotenv` picks up `.env` (same `JWT_SECRET` the running API uses).
+# `<user-uuid>` can be `usuario@formacao.dev`'s id (seeded by `npm run prisma:seed`) — look it up with
+# `npx prisma studio` or a `SELECT id FROM users WHERE email = 'usuario@formacao.dev'`.
+# Paste the result below as `@token`. For the "another user's account" (403) scenario, generate a
+# second token for a different seeded user (e.g. any other row from `prisma/seed/data/users.json`)
+# and paste it as `@token2`.
+@token = PASTE_A_VALID_JWT_HERE
+@token2 = PASTE_A_DIFFERENT_USER_JWT_HERE
+
+### 1. Request without authentication is rejected (expects 401 Unauthorized)
+GET {{host}}/accounts
+
+### 2. Successful account creation (expects 201 + { "id": "<uuid>" })
+# @name createAccount
+POST {{host}}/accounts
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Conta Teste REST Client",
+  "description": "Conta criada pelo teste de integração",
+  "type": "CHECKING",
+  "financialInstitution": "Banco Teste",
+  "agency": "0001",
+  "accountNumber": "12345-6",
+  "color": "#3366FF",
+  "icon": "landmark"
+}
+
+### 3. List accounts of the authenticated user, default pagination (expects 200 + { data, meta })
+GET {{host}}/accounts
+Authorization: Bearer {{token}}
+
+### 3b. List with explicit page/pageSize within the limit (expects 200 + meta.pageSize = 3)
+GET {{host}}/accounts?page=1&pageSize=3
+Authorization: Bearer {{token}}
+
+### 3c. pageSize above the 50 limit (expects 400 Bad Request — ACCOUNT_PAGE_SIZE_TOO_LARGE)
+GET {{host}}/accounts?pageSize=51
+Authorization: Bearer {{token}}
+
+### 3d. Page beyond the last one (expects 200 + empty data array, correct meta.total/meta.totalPages)
+GET {{host}}/accounts?page=9999&pageSize=20
+Authorization: Bearer {{token}}
+
+### 4. Update the account created above with success (expects 200 + { "id": "<uuid>" })
+# Replace :id with the id returned by request 2.
+PUT {{host}}/accounts/REPLACE_WITH_ACCOUNT_ID
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Conta Teste REST Client (editada)",
+  "description": "Descrição atualizada pelo teste de integração",
+  "type": "CHECKING",
+  "financialInstitution": "Banco Teste",
+  "agency": "0001",
+  "accountNumber": "12345-6",
+  "color": "#3366FF",
+  "icon": "landmark",
+  "isActive": true
+}
+
+### 5. Permanently remove the account created above (expects 204 No Content, hard delete)
+# Replace :id with the id returned by request 2.
+DELETE {{host}}/accounts/REPLACE_WITH_ACCOUNT_ID
+Authorization: Bearer {{token}}
+
+### 6. Duplicated name on creation (expects 409 Conflict — ACCOUNT_DUPLICATE_NAME)
+# Uses a name that already exists for this user (seeded by `accounts.json`, e.g. "Carteira").
+# Only 409 if the authenticated user (owner of `{{token}}`) already has an account named "Carteira".
+POST {{host}}/accounts
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Carteira",
+  "type": "CASH"
+}
+
+### 7. Account of another user — forbidden (expects 403 Forbidden — ACCOUNT_FORBIDDEN)
+# Uses `{{token2}}` (a different user) trying to update the account created in request 2 (owned by
+# the user behind `{{token}}`). Replace :id with the id returned by request 2.
+PUT {{host}}/accounts/REPLACE_WITH_ACCOUNT_ID
+Content-Type: application/json
+Authorization: Bearer {{token2}}
+
+{
+  "name": "Tentativa de sequestro de conta",
+  "type": "CHECKING"
+}
+
+### 8. Non-existent account (expects 404 Not Found — ACCOUNT_NOT_FOUND)
+DELETE {{host}}/accounts/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{token}}
+
+### 9. Invalid payload — empty name (expects 400 Bad Request)
+POST {{host}}/accounts
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "",
+  "type": "CHECKING"
+}
+
+### 10. Invalid payload — invalid color (expects 400 Bad Request — INVALID_HEX_COLOR)
+POST {{host}}/accounts
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Conta Cor Invalida",
+  "type": "CHECKING",
+  "color": "not-a-color"
+}
