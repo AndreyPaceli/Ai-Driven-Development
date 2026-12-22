@@ -123,8 +123,10 @@ export abstract class Entity<Type, Props extends EntityProps> {
         source[key] && typeof source[key] === 'object' && !Array.isArray(source[key]) && !(source[key] instanceof Date);
 
       if (isNestedObject) {
-        if (!target[key]) target[key] = {};
-        this.deepMerge(target[key], source[key]);
+        // Own values only: an inherited one (e.g. `toString`) is shared by every object.
+        const current = Object.prototype.hasOwnProperty.call(target, key) ? target[key] : undefined;
+        const base = current && typeof current === 'object' ? current : {};
+        target[key] = this.deepMerge(base, source[key]);
       } else {
         target[key] = source[key];
       }

@@ -443,4 +443,23 @@ describe('Entity', () => {
       delete (Object.prototype as unknown as Record<string, unknown>).polluted;
     }
   });
+
+  it.each(['toString', 'hasOwnProperty', 'valueOf'])('should not write into the inherited %s function', (key) => {
+    class Noted extends Entity<Noted, { id?: string; note?: unknown }> {
+      constructor(props: { id?: string; note?: unknown }) {
+        super(props);
+      }
+    }
+    const entity = new Noted({ id: '11111111-1111-4111-8111-111111111111' });
+    const inherited = (Object.prototype as unknown as Record<string, Record<string, unknown>>)[key]!;
+
+    try {
+      const { props } = entity.cloneProps({ note: { [key]: { polluted: true } } });
+
+      expect(inherited.polluted).toBeUndefined();
+      expect(props.note).toEqual({ [key]: { polluted: true } });
+    } finally {
+      delete inherited.polluted;
+    }
+  });
 });
